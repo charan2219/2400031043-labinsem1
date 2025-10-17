@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Portal — Demo</title>
+  <style>
+    :root{--bg:#f4f7fb;--card:#ffffff;--accent:#4f46e5;--muted:#64748b}
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:var(--bg);margin:0;padding:40px;display:flex;align-items:center;justify-content:center;min-height:100vh}
+    .card{width:940px;max-width:95%;background:linear-gradient(180deg,rgba(255,255,255,0.96),rgba(250,250,255,0.96));border-radius:12px;box-shadow:0 8px 30px rgba(18,24,50,0.08);display:flex;overflow:hidden}
+    .left{flex:1;padding:48px}
+    .right{width:380px;background:var(--card);padding:28px;display:flex;flex-direction:column;justify-content:center}
+    h1{margin:0 0 8px;font-size:20px}
+    p.lead{margin:0 0 22px;color:var(--muted)}
+    label{display:block;font-size:13px;margin-bottom:6px;color:#0f172a}
+    input[type=text],input[type=password]{width:100%;padding:12px 14px;border:1px solid #e6e9ef;border-radius:8px;font-size:14px}
+    .row{display:flex;gap:12px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;border:0;font-weight:600;background:var(--accent);color:#fff;cursor:pointer}
+    .small{font-size:13px;color:var(--muted)}
+    .muted{color:var(--muted)}
+    .brand{font-weight:700;color:var(--accent)}
+    .feature{margin-bottom:12px}
+    .help{margin-top:12px}
+    .error{color:#b91c1c;font-size:13px;margin-top:8px}
+    .success{color:#16a34a;font-size:13px;margin-top:8px}
+    .show-pass{background:transparent;border:0;color:var(--accent);cursor:pointer;font-weight:600}
+    .dashboard{padding:30px}
+    .hidden{display:none}
+    @media (max-width:900px){.card{flex-direction:column}.right{width:auto}}
+  </style>
+</head>
+<body>
+  <div class="card" role="application">
+    <div class="left">
+      <h1>Student Portal — Welcome</h1>
+      <p class="lead">A small demo student portal. Use the login box to sign in and view a simple dashboard. This is a static demo — replace the authentication logic with a secure server-side implementation before using in production.</p>
+
+      <div class="feature">
+        <strong>Features in this demo:</strong>
+        <ul class="muted">
+          <li>Login form with validation (client-side)</li>
+          <li>Show / hide password toggle</li>
+          <li>Simple student dashboard after successful login (demo data)</li>
+          <li>Example credentials included below for quick testing</li>
+        </ul>
+      </div>
+
+      <div class="help small">Example credentials — <code>username:</code> <strong>student</strong>  <code>password:</code> <strong>pass123</strong></div>
+    </div>
+
+    <aside class="right" aria-label="login box">
+      <form id="loginForm" autocomplete="off">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="off" placeholder="Enter your username" required />
+
+        <div style="height:12px"></div>
+
+        <label for="password">Password</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Enter your password" required />
+          <button type="button" id="togglePass" class="show-pass">Show</button>
+        </div>
+
+        <div id="msg" class="error hidden" role="alert"></div>
+
+        <div style="height:16px"></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn" type="submit">Sign in</button>
+          <button type="button" id="demoFill" style="background:transparent;border:0;color:var(--accent);cursor:pointer">Fill demo</button>
+        </div>
+
+        <div style="height:12px"></div>
+        <div class="small muted">By signing in you agree to this demo's terms. Replace with a real server-side auth flow for production.</div>
+      </form>
+
+      <section id="dashboard" class="dashboard hidden">
+        <h3 id="welcome"></h3>
+        <p class="small muted">You have successfully signed in to the demo student portal.</p>
+        <div style="height:12px"></div>
+        <div><strong>Courses</strong>
+          <ul id="courses" class="muted"></ul>
+        </div>
+        <div style="height:12px"></div>
+        <button id="logout" class="btn" style="background:#ef4444">Sign out</button>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    // WARNING: This client-side "authentication" is only for demo/testing.
+    // Never use client-side only auth in production. Authenticate on the server.
+
+    const demoCred = { username: 'student', password: 'pass123' };
+    const loginForm = document.getElementById('loginForm');
+    const msg = document.getElementById('msg');
+    const toggle = document.getElementById('togglePass');
+    const passwordInput = document.getElementById('password');
+    const usernameInput = document.getElementById('username');
+    const demoFill = document.getElementById('demoFill');
+    const dashboard = document.getElementById('dashboard');
+    const welcome = document.getElementById('welcome');
+    const courses = document.getElementById('courses');
+    const logout = document.getElementById('logout');
+
+    function showMessage(text, type='error'){
+      msg.className = type === 'error' ? 'error' : 'success';
+      msg.textContent = text;
+      msg.classList.remove('hidden');
+    }
+    function clearMessage(){ msg.classList.add('hidden'); msg.textContent=''; }
+
+    toggle.addEventListener('click', ()=>{
+      if(passwordInput.type === 'password'){ passwordInput.type='text'; toggle.textContent='Hide' }
+      else { passwordInput.type='password'; toggle.textContent='Show' }
+    });
+
+    demoFill.addEventListener('click', ()=>{
+      usernameInput.value = demoCred.username; passwordInput.value = demoCred.password; clearMessage();
+    });
+
+    loginForm.addEventListener('submit', (e)=>{
+      e.preventDefault(); clearMessage();
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value;
+
+      if(!user || !pass){ showMessage('Please enter both username and password.'); return; }
+      if(user.length < 3){ showMessage('Username must be at least 3 characters.'); return; }
+      if(pass.length < 4){ showMessage('Password must be at least 4 characters.'); return; }
+
+      // Demo authentication check
+      if(user === demoCred.username && pass === demoCred.password){
+        // show dashboard
+        loginForm.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+        welcome.textContent = `Welcome, ${user}!`;
+        // demo data
+        const demoCourses = ['Math 101 — Calculus I','CS 102 — Intro to Programming','History 210 — World History'];
+        courses.innerHTML = demoCourses.map(c=>`<li>${c}</li>`).join('');
+      } else {
+        showMessage('Invalid username or password.');
+      }
+    });
+
+    logout.addEventListener('click', ()=>{
+      // reset form
+      usernameInput.value=''; passwordInput.value=''; clearMessage();
+      dashboard.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
